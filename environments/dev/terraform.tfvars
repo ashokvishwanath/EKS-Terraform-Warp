@@ -19,18 +19,18 @@ cluster_version = "1.28"
 
 cluster_endpoint_private_access      = true
 cluster_endpoint_public_access       = true
-cluster_endpoint_public_access_cidrs = ["0.0.0.0/0"]  # Restrict this in production
+cluster_endpoint_public_access_cidrs = ["0.0.0.0/0"] # Restrict this in production
 
 # Node Groups Configuration - Smaller for development
 node_groups = {
   general = {
     instance_types = ["t3.medium"]
     capacity_type  = "ON_DEMAND"
-    min_size      = 1
-    max_size      = 3
-    desired_size  = 1
-    disk_size     = 20
-    ami_type      = "AL2_x86_64"
+    min_size       = 1
+    max_size       = 3
+    desired_size   = 1
+    disk_size      = 20
+    ami_type       = "AL2_x86_64"
     labels = {
       role        = "general"
       environment = "dev"
@@ -42,4 +42,4 @@ node_groups = {
 # Add-ons Configuration
 enable_cluster_autoscaler           = true
 enable_aws_load_balancer_controller = true
-enable_ebs_csi_driver              = true
+enable_ebs_csi_driver               = true

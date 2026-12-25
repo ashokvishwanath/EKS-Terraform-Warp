@@ -1,0 +1,104 @@
+name: terraform-plan
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '**.tf'
+      - 'environments/**'
+      - 'modules/**'
+      - '.github/workflows/terraform-*.yml'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to plan
+        type: choice
+        options: [dev, staging, prod]
+        default: dev
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  checks:
+    name: fmt + validate
+    runs-on: ubuntu-latest
+    concurrency:
+      group: terraform-plan-checks
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.5.7
+      - name: terraform fmt
+        run: terraform fmt -check -recursive
+      - name: terraform validate
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+
+  plan:
+    name: plan (${{ matrix.environment }})
+    runs-on: ubuntu-latest
+    needs: checks
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('["{0}"]', inputs.environment)) || fromJSON('["dev","staging","prod"]') }}
+    concurrency:
+      group: terraform-plan-${{ matrix.environment }}
+      cancel-in-progress: true
+    env:
+      TF_ENV: ${{ matrix.environment }}
+      AWS_REGION: ${{ vars.AWS_REGION || 'us-west-2' }}
+      TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+      TF_STATE_TABLE: ${{ vars.TF_STATE_TABLE }}
+      TF_DEPLOY_ROLE_ARN: ${{ vars.TF_DEPLOY_ROLE_ARN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.5.7
+          terraform_wrapper: false
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.TF_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Fail if repo variables are missing
+        run: |
+          missing=0
+          for v in TF_STATE_BUCKET TF_STATE_TABLE TF_DEPLOY_ROLE_ARN AWS_REGION; do
+            if [ -z "${!v}" ]; then echo "::error::Repository variable $v is not set"; missing=1; fi
+          done
+          test $missing -eq 0
+
+      - name: terraform init
+        run: |
+          terraform init -input=false \
+            -backend-config="bucket=${TF_STATE_BUCKET}" \
+            -backend-config="key=eks-cluster/${TF_ENV}/terraform.tfstate" \
+            -backend-config="region=${AWS_REGION}" \
+            -backend-config="dynamodb_table=${TF_STATE_TABLE}" \
+            -backend-config="encrypt=true"
+
+      - name: terraform plan
+        run: |
+          terraform plan -input=false -no-color \
+            -var-file="environments/${TF_ENV}/terraform.tfvars" \
+            -out="tfplan-${TF_ENV}"
+
+      - name: Plan summary
+        if: always()
+        run: |
+          {
+            echo "## Terraform plan — ${TF_ENV}"
+            echo '```'
+            terraform show -no-color "tfplan-${TF_ENV}" 2>/dev/null | sed -n '1,200p' || echo "no plan file"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

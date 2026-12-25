@@ -7,7 +7,7 @@ resource "aws_vpc" "main" {
   enable_dns_support   = true
 
   tags = merge(var.tags, {
-    Name = "${var.project_name}-${var.environment}-vpc"
+    Name                                                           = "${var.project_name}-${var.environment}-vpc"
     "kubernetes.io/cluster/${var.project_name}-${var.environment}" = "shared"
   })
 }
@@ -31,10 +31,10 @@ resource "aws_subnet" "public" {
   map_public_ip_on_launch = true
 
   tags = merge(var.tags, {
-    Name = "${var.project_name}-${var.environment}-public-subnet-${count.index + 1}"
-    Type = "public"
+    Name                                                           = "${var.project_name}-${var.environment}-public-subnet-${count.index + 1}"
+    Type                                                           = "public"
     "kubernetes.io/cluster/${var.project_name}-${var.environment}" = "shared"
-    "kubernetes.io/role/elb" = "1"
+    "kubernetes.io/role/elb"                                       = "1"
   })
 }
 
@@ -47,10 +47,10 @@ resource "aws_subnet" "private" {
   availability_zone = var.azs[count.index]
 
   tags = merge(var.tags, {
-    Name = "${var.project_name}-${var.environment}-private-subnet-${count.index + 1}"
-    Type = "private"
+    Name                                                           = "${var.project_name}-${var.environment}-private-subnet-${count.index + 1}"
+    Type                                                           = "private"
     "kubernetes.io/cluster/${var.project_name}-${var.environment}" = "shared"
-    "kubernetes.io/role/internal-elb" = "1"
+    "kubernetes.io/role/internal-elb"                              = "1"
   })
 }
 
@@ -58,7 +58,7 @@ resource "aws_subnet" "private" {
 resource "aws_eip" "nat" {
   count = var.enable_nat_gateway ? length(var.public_subnets) : 0
 
-  domain = "vpc"
+  domain     = "vpc"
   depends_on = [aws_internet_gateway.main]
 
   tags = merge(var.tags, {
@@ -131,19 +131,19 @@ resource "aws_route_table_association" "private" {
 resource "aws_vpc_endpoint" "s3" {
   vpc_id       = aws_vpc.main.id
   service_name = "com.amazonaws.${data.aws_region.current.name}.s3"
-  
+
   tags = merge(var.tags, {
     Name = "${var.project_name}-${var.environment}-s3-endpoint"
   })
 }
 
 resource "aws_vpc_endpoint" "ec2" {
-  vpc_id              = aws_vpc.main.id
-  service_name        = "com.amazonaws.${data.aws_region.current.name}.ec2"
-  vpc_endpoint_type   = "Interface"
-  subnet_ids          = aws_subnet.private[*].id
-  security_group_ids  = [aws_security_group.vpc_endpoints.id]
-  
+  vpc_id             = aws_vpc.main.id
+  service_name       = "com.amazonaws.${data.aws_region.current.name}.ec2"
+  vpc_endpoint_type  = "Interface"
+  subnet_ids         = aws_subnet.private[*].id
+  security_group_ids = [aws_security_group.vpc_endpoints.id]
+
   tags = merge(var.tags, {
     Name = "${var.project_name}-${var.environment}-ec2-endpoint"
   })

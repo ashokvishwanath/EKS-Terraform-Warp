@@ -87,12 +87,12 @@ variable "node_groups" {
   type = map(object({
     instance_types = list(string)
     capacity_type  = string
-    min_size      = number
-    max_size      = number
-    desired_size  = number
-    disk_size     = number
-    ami_type      = string
-    labels        = map(string)
+    min_size       = number
+    max_size       = number
+    desired_size   = number
+    disk_size      = number
+    ami_type       = string
+    labels         = map(string)
     taints = list(object({
       key    = string
       value  = string
@@ -103,11 +103,11 @@ variable "node_groups" {
     general = {
       instance_types = ["m5.large"]
       capacity_type  = "ON_DEMAND"
-      min_size      = 1
-      max_size      = 5
-      desired_size  = 2
-      disk_size     = 50
-      ami_type      = "AL2_x86_64"
+      min_size       = 1
+      max_size       = 5
+      desired_size   = 2
+      disk_size      = 50
+      ami_type       = "AL2_x86_64"
       labels = {
         role = "general"
       }

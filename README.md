@@ -152,6 +152,14 @@ modules/
 └── eks/                # EKS cluster and node groups
 ```
 
+## CI/CD
+
+Deploy, modify, and destroy are automated with GitHub Actions (plans on PRs,
+dev auto-apply on merge, gated staging/prod applies and destroys) using OIDC
+federation — no stored AWS keys. See [docs/ci-cd.md](docs/ci-cd.md) for setup,
+including the one-time `bootstrap/` step that creates the state bucket, lock
+table, and deploy role.
+
 ## Environment-Specific Deployments
 
 For different environments (dev, staging, prod):

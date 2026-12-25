@@ -1,0 +1,7 @@
+# Copy to backend.hcl (gitignored) for local runs, then:
+#   terraform init -reconfigure -backend-config=backend.hcl
+bucket         = "REPLACE_WITH_TF_STATE_BUCKET"
+key            = "eks-cluster/ENVIRONMENT/terraform.tfstate"
+region         = "us-west-2"
+dynamodb_table = "terraform-eks-state-lock"
+encrypt        = true

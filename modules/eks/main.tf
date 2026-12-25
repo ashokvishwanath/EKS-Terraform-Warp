@@ -29,7 +29,7 @@ resource "aws_eks_cluster" "main" {
   # Encryption of secrets
   encryption_config {
     provider {
-      key_id = aws_kms_key.eks.arn
+      key_arn = aws_kms_key.eks.arn
     }
     resources = ["secrets"]
   }
@@ -130,9 +130,9 @@ resource "aws_eks_node_group" "main" {
   labels = each.value.labels
 
   tags = merge(var.tags, {
-    Name = "${var.project_name}-${var.environment}-${each.key}"
-    "kubernetes.io/cluster/${var.project_name}-${var.environment}" = "owned"
-    "k8s.io/cluster-autoscaler/enabled" = "true"
+    Name                                                               = "${var.project_name}-${var.environment}-${each.key}"
+    "kubernetes.io/cluster/${var.project_name}-${var.environment}"     = "owned"
+    "k8s.io/cluster-autoscaler/enabled"                                = "true"
     "k8s.io/cluster-autoscaler/${var.project_name}-${var.environment}" = "owned"
   })
 
@@ -143,19 +143,21 @@ resource "aws_eks_node_group" "main" {
 
 # EKS Add-ons
 resource "aws_eks_addon" "kube_proxy" {
-  cluster_name             = aws_eks_cluster.main.name
-  addon_name               = "kube-proxy"
-  addon_version            = data.aws_eks_addon_version.kube_proxy.version
-  resolve_conflicts        = "OVERWRITE"
+  cluster_name                = aws_eks_cluster.main.name
+  addon_name                  = "kube-proxy"
+  addon_version               = data.aws_eks_addon_version.kube_proxy.version
+  resolve_conflicts_on_create = "OVERWRITE"
+  resolve_conflicts_on_update = "OVERWRITE"
 
   tags = var.tags
 }
 
 resource "aws_eks_addon" "core_dns" {
-  cluster_name             = aws_eks_cluster.main.name
-  addon_name               = "coredns"
-  addon_version            = data.aws_eks_addon_version.core_dns.version
-  resolve_conflicts        = "OVERWRITE"
+  cluster_name                = aws_eks_cluster.main.name
+  addon_name                  = "coredns"
+  addon_version               = data.aws_eks_addon_version.core_dns.version
+  resolve_conflicts_on_create = "OVERWRITE"
+  resolve_conflicts_on_update = "OVERWRITE"
 
   tags = var.tags
 
@@ -165,11 +167,12 @@ resource "aws_eks_addon" "core_dns" {
 resource "aws_eks_addon" "aws_ebs_csi_driver" {
   count = var.enable_ebs_csi_driver ? 1 : 0
 
-  cluster_name             = aws_eks_cluster.main.name
-  addon_name               = "aws-ebs-csi-driver"
-  addon_version            = data.aws_eks_addon_version.ebs_csi[0].version
-  resolve_conflicts        = "OVERWRITE"
-  service_account_role_arn = aws_iam_role.ebs_csi_driver[0].arn
+  cluster_name                = aws_eks_cluster.main.name
+  addon_name                  = "aws-ebs-csi-driver"
+  addon_version               = data.aws_eks_addon_version.ebs_csi[0].version
+  resolve_conflicts_on_create = "OVERWRITE"
+  resolve_conflicts_on_update = "OVERWRITE"
+  service_account_role_arn    = aws_iam_role.ebs_csi_driver[0].arn
 
   tags = var.tags
 
@@ -189,7 +192,7 @@ data "aws_eks_addon_version" "core_dns" {
 
 data "aws_eks_addon_version" "ebs_csi" {
   count = var.enable_ebs_csi_driver ? 1 : 0
-  
+
   addon_name         = "aws-ebs-csi-driver"
   kubernetes_version = aws_eks_cluster.main.version
 }

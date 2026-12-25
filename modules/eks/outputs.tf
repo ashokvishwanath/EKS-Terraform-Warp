@@ -79,5 +79,6 @@ output "aws_auth_configmap_yaml" {
   description = "Formatted yaml output for base aws-auth configmap containing roles used in cluster node groups"
   value = templatefile("${path.module}/templates/aws_auth_configmap.yaml.tpl", {
     eks_node_groups = aws_eks_node_group.main
+    node_role_arn   = var.node_group_role_arn
   })
 }

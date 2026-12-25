@@ -19,18 +19,18 @@ cluster_version = "1.28"
 
 cluster_endpoint_private_access      = true
 cluster_endpoint_public_access       = true
-cluster_endpoint_public_access_cidrs = ["203.0.113.0/24"]  # Replace with your office IP ranges
+cluster_endpoint_public_access_cidrs = ["203.0.113.0/24"] # Replace with your office IP ranges
 
 # Node Groups Configuration - Production sizing
 node_groups = {
   system = {
     instance_types = ["m5.large"]
     capacity_type  = "ON_DEMAND"
-    min_size      = 2
-    max_size      = 6
-    desired_size  = 2
-    disk_size     = 100
-    ami_type      = "AL2_x86_64"
+    min_size       = 2
+    max_size       = 6
+    desired_size   = 2
+    disk_size      = 100
+    ami_type       = "AL2_x86_64"
     labels = {
       role        = "system"
       environment = "prod"
@@ -43,30 +43,30 @@ node_groups = {
       }
     ]
   }
-  
+
   application = {
     instance_types = ["m5.xlarge"]
     capacity_type  = "ON_DEMAND"
-    min_size      = 3
-    max_size      = 20
-    desired_size  = 5
-    disk_size     = 100
-    ami_type      = "AL2_x86_64"
+    min_size       = 3
+    max_size       = 20
+    desired_size   = 5
+    disk_size      = 100
+    ami_type       = "AL2_x86_64"
     labels = {
       role        = "application"
       environment = "prod"
     }
     taints = []
   }
-  
+
   spot = {
     instance_types = ["m5.large", "m5.xlarge", "m4.large", "m4.xlarge"]
     capacity_type  = "SPOT"
-    min_size      = 0
-    max_size      = 50
-    desired_size  = 5
-    disk_size     = 100
-    ami_type      = "AL2_x86_64"
+    min_size       = 0
+    max_size       = 50
+    desired_size   = 5
+    disk_size      = 100
+    ami_type       = "AL2_x86_64"
     labels = {
       role        = "spot"
       environment = "prod"
@@ -84,4 +84,4 @@ node_groups = {
 # Add-ons Configuration
 enable_cluster_autoscaler           = true
 enable_aws_load_balancer_controller = true
-enable_ebs_csi_driver              = true
+enable_ebs_csi_driver               = true

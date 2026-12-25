@@ -39,7 +39,7 @@ resource "aws_security_group" "node" {
   vpc_id      = var.vpc_id
 
   tags = merge(var.tags, {
-    Name                                                = "${var.project_name}-${var.environment}-node-sg"
+    Name                                                           = "${var.project_name}-${var.environment}-node-sg"
     "kubernetes.io/cluster/${var.project_name}-${var.environment}" = "owned"
   })
 }

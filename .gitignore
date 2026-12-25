@@ -58,6 +58,11 @@ terraform.rc
 # Keep example files
 !terraform.tfvars.example
 !environments/*/terraform.tfvars
+# Local backend config (contains bucket names), plan/plan-json artifacts
+backend.hcl
+*.tfplan
+plan.tfplan
+plan.json
 
 # Ignore generated documentation
 graph.svg
